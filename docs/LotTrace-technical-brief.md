@@ -1,52 +1,59 @@
-# LotTrace | Engineering and evaluation brief
+# LotTrace engineering brief
 
-**Codegeist 2026 · Apps for Specialized Industries · Manufacturing**  
-Design proposal 1.2, 15 December 2026. This document describes expected behavior. The Forge app, installation link and demo are pending.
+Codegeist 2026 entry for Apps for Specialized Industries and Best app with Atlassian MCP. Updated December 15, 2026 for the deployed Forge `production` build (`v2.0.0`).
 
-## A quality hold can reach a shipment twice
+## Why quality holds can be missed
 
-A quality reviewer needs to know whether a shipment contains a component on hold. A shared input may appear in several production steps. Counting paths would overstate the number of problems. Ignoring an inaccessible branch could conceal one.
+A quality reviewer needs to know whether a finished batch contains a component on quality hold. One shared raw material can enter a finished batch through several intermediate steps. Counting paths overstates the number of affected inputs, while skipping an inaccessible branch can hide a hold.
 
-LotTrace would show one finding per held lot, link to the shortest evidence path and display data coverage separately. A reviewer could follow the links in Jira to investigate. The app cannot authorize shipment, change a quality decision or verify physical inventory.
+LotTrace reports one finding per visible held lot, links to the shortest path for each held lot, and tracks data coverage separately. Reviewers open linked Jira issues to investigate. LotTrace never authorizes shipment, never changes issue data, and never verifies physical inventory.
 
 ```mermaid
 flowchart LR
-    F["LOT-40 · Final batch"] --> M["LOT-20 · Mix"]
-    F --> P["LOT-30 · Finish"]
-    M --> I["LOT-10 · Held input"]
+    F["LOT-4 final batch"] --> M["LOT-2 mix"]
+    F --> P["LOT-3 finish"]
+    M --> I["LOT-1 held input"]
     P --> I
 ```
 
-## Architecture
+## Architecture and source layout
 
-The [Forge issue panel](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-panel/) would pass the current issue context to a resolver. A [Rovo MCP](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/) action named `trace-lot` would accept one `issueKey` string. Both would call the same TypeScript service. The panel can operate without an agent.
+The Jira issue panel (`src/ui/IssuePanel.tsx`) calls the Forge resolver `traceCurrentLot` in `src/index.ts`, which reads the current issue key from Forge extension context. The Rovo MCP module (`rovo:mcp`) exposes the `trace-lot` GET action in `src/index.ts`, which validates one `issueKey` string. Both call `inspect()` in `src/engine.ts`. The Jira panel works even when Rovo is unavailable.
 
 ```mermaid
 flowchart LR
-    UI["Issue panel"] --> R["Forge resolver"]
-    M["Rovo Studio"] --> A["MCP action · GET"]
-    R --> T["traceLot"]
+    UI["src/ui/IssuePanel.tsx"] --> R["panel resolver in src/index.ts"]
+    M["Rovo Studio or MCP client"] --> A["trace-lot action in src/index.ts"]
+    R --> T["inspect() in src/engine.ts"]
     A --> T
-    T --> J["Jira adapter · asUser"]
-    J --> API["Jira Cloud REST v3"]
-    T --> E["Graph evaluation"]
+    T --> J["api.asUser() in src/index.ts"]
+    J --> API["Jira Cloud REST API v3"]
 ```
 
-The adapter requests `GET /rest/api/3/issue/{key}?fields=labels,updated` through `api.asUser().requestJira` and the Forge `route` template. The proposed classic scope is `read:jira-work`. Each invocation starts with an empty cache. There is no external data store, background export or write action. See [Get issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get) and the [Forge reader example](https://developer.atlassian.com/platform/forge/read-jira-issues-with-a-rovo-mcp-tool/).
+`readJira` requests `GET /rest/api/3/issue/{key}?fields=labels,updated` with `api.asUser().requestJira` and the Forge `route` helper under the single classic scope `read:jira-work`. Each invocation runs in memory with no cache, no Forge Storage, no external egress, and no write permissions. The app runs on `nodejs24.x` and is eligible for Runs on Atlassian.
 
-The server accepts keys matching `^[A-Z][A-Z0-9]{1,9}-[1-9][0-9]{0,9}$`. Reject malformed input with `BAD_INPUT` before calling Jira. Restrict parents to the initial project. Discard responses whose returned key differs from the requested key. Treat 403 and 404 identically. Never return hidden keys. Source labels themselves may disclose identifiers to people who can read the referencing issue. Use synthetic identifiers and align visibility before any pilot.
+`validKey` accepts only strings matching `^[A-Z][A-Z0-9]{1,9}-[1-9][0-9]{0,9}$` and returns `BAD_INPUT` before contacting Jira. Parent references must belong to the starting project. If Jira returns a different key (for example after an issue move), LotTrace discards the record and treats it as `UNAVAILABLE`. HTTP `403` and `404` both map to `UNAVAILABLE`, and inaccessible keys are stripped from the output graph. Jira labels on a readable issue can still show parent keys to users who already have read access to that issue, so teams should align issue visibility within a project.
 
-## Data contract
+## Label contract and traversal rules
 
-One issue represents one lot. Require exactly one of `lt-ok` or `lt-hold`. An input has `lt-root` and no parent declarations. A derived lot declares `lt-n-N` for one to four distinct parents, each named by an `lt-from-KEY` label. Ignore unrelated labels. Reserve lt- case-insensitively. Duplicate references and invalid update timestamps force partial coverage. A conflicting status preserves a visible hold and invalidates coverage. Missing or mismatched counts, malformed reserved labels and contradictory ancestry also invalidate coverage.
+Each Jira issue represents one lot and requires exactly one status label: `lt-ok` or `lt-hold`.
 
-Traverse parents breadth first in lexical order. Keep every valid edge and fetch each key at most once per pass. If there are more than four parents, process the first four and mark the graph partial. Detect back edges with a separate depth-first traversal using active and finished states. Pick the lexicographically first shortest path to each held lot. Report held lots in key order.
+- A raw input carries `lt-root` and no parent labels.
+- A derived lot carries `lt-n-N` for 1 to 4 distinct parents and one matching `lt-from-KEY` label per parent in the same project.
+- Unrelated labels are ignored. Any `lt-` prefix (case-insensitive) outside this contract marks the node invalid (`INVALID_RECORD`).
 
-The design caps a request at 24 distinct keys, 48 requests across both passes, three concurrent calls and eight seconds of work. These are proposed budgets. Incomplete reads, cycles, invalid records or unfinished work imply `PARTIAL`. A visible hold always yields `HOLD`. Without one, partial coverage yields `UNKNOWN` and complete coverage yields `NO_HOLD_FOUND`. Completeness describes declared links only. Re-read visible lots under the same user. Compare the key, `updated` and sorted labels. A changed timestamp or label set yields `UNSTABLE` and partial coverage. Preserve holds from either pass as provisional and show the original traversal paths. Without a hold, return `UNKNOWN`. An unfinished check also forces partial coverage. If access is revoked or a key changes during verification, discard the result and return partial `UNKNOWN` with `UNAVAILABLE`, no paths and zero counts. Two matching reads cannot guarantee an atomic snapshot. Refresh before a decision.
+`inspect()` runs two passes within a budget of 24 distinct keys, 48 requests total, 3 concurrent fetches, and 8 seconds:
 
-Two additional synthetic cases cover a shared held input with an inaccessible sibling (T11) and a changed timestamp after an initially clear traversal (T12). Expect one hold with partial coverage in T11 and an inconclusive result in T12.
+1. **Pass 1 (traversal).** Breadth-first search visits parents in lexical order, fetches each key once, keeps valid edges up to 4 parents per node, and records the lexicographically first shortest path to each visited lot. Depth-first search with separate active and finished sets detects cycles without flagging shared diamond inputs.
+2. **Pass 2 (re-verification).** LotTrace re-reads every visited issue as the same user and compares `[updated, sorted labels]`. If a record changed between passes, LotTrace adds `UNSTABLE`, keeps any hold observed in either pass as provisional, and returns `PARTIAL` coverage. If access is lost (`401`, `403`, `404`) or a key changes on pass 2, LotTrace erases all accumulated nodes, paths, and counts and returns `UNKNOWN` with `PARTIAL` coverage.
 
-### Example tool response
+Result rules:
+
+- Any visible hold returns `HOLD` (with `COMPLETE` or `PARTIAL` coverage).
+- No visible hold with any problem code returns `UNKNOWN` and `PARTIAL` coverage.
+- No visible hold and zero problem codes returns `NO_HOLD_FOUND` and `COMPLETE` coverage across declared inputs.
+
+### Example `trace-lot` response
 
 ```json
 {
@@ -55,35 +62,31 @@ Two additional synthetic cases cover a shared held input with an inaccessible si
   "coverage": "COMPLETE",
   "readCount": 4,
   "holdCount": 1,
-  "paths": [["LOT-40", "LOT-20", "LOT-10"]],
+  "paths": [["LOT-4", "LOT-2", "LOT-1"]],
   "pathsTruncated": false,
   "reasons": [],
-  "checkedAt": "2026-12-15T19:00:00Z"
+  "checkedAt": "2026-12-15T20:54:47.892Z",
+  "notice": "Review only. Never authorize shipment. Partial results are provisional. Repeat the check when evidence changes."
 }
 ```
 
-The tool returns JSON text with up to three paths. The panel also receives the authorized graph. Both show the same counts. Do not send raw Jira content or issue descriptions to the agent. Keep external exposure disabled. Verify [app.rovo metadata](https://developer.atlassian.com/platform/forge/manifest-reference/) against the current validator before submission. The local validator rejected this field on 15 December 2026. Keep MCP optional until an authenticated installation confirms support.
+## Judge test procedure (2 minutes)
 
-## Proposed clean-site evaluation
+1. Open the Forge production installation link from [`README.md`](../README.md) and install LotTrace on a Jira Cloud test site.
+2. Create four issues in one Jira project (replace `LOT` with your project key in every `lt-from-` label):
 
-These instructions are for a future working build. They are not proof of installation.
+| Issue | Role | Labels |
+|---|---|---|
+| `LOT-1` | Raw input | `lt-root`, `lt-hold` |
+| `LOT-2` | Mix | `lt-n-1`, `lt-from-LOT-1`, `lt-ok` |
+| `LOT-3` | Finish | `lt-n-1`, `lt-from-LOT-1`, `lt-ok` |
+| `LOT-4` | Final batch | `lt-n-2`, `lt-from-LOT-2`, `lt-from-LOT-3`, `lt-ok` |
 
-1. Have a site administrator open the [Forge distribution link](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app) supplied with the release, choose the test site and install the app for Jira. The linked page here describes distribution. The actual installation URL is pending.
-2. Choose a Jira project where you can create issues and edit labels. Create four test issues with the labels below. Substitute your assigned keys everywhere, including the parent references. Use a project with a key that fits the stated input format.
-3. Open the final issue, open the LotTrace panel from the issue’s apps and grant access if prompted. Check for one held input, two branches, four visible nodes and complete coverage.
-4. Change only the input status from `lt-hold` to `lt-ok`. Refresh the panel. Expect `NO_HOLD_FOUND`. Restore the hold.
-5. Delete the final issue’s reference to the finishing step while keeping `lt-n-2`. Refresh. Expect a visible hold through the mix and partial coverage. Restore the reference.
-6. For the MCP evaluation, use a site with Rovo Studio access. Create a test agent. Under Tools, choose Add tools, find LotTrace under Connected apps and add its trace tool. Publish the test agent in the test site, select it and ask it to trace the final key. Inspect the actual tool result. Compare the status, coverage and path with the panel under the same account. A tool listing alone does not prove invocation.
+3. Open `LOT-4`, select **Apps > LotTrace**, and grant read access if prompted. Confirm `Quality hold found`, `1 held`, `4 readable`, all declared inputs checked, and path `LOT-4 -> LOT-2 -> LOT-1`.
+4. Change `LOT-1` from `lt-hold` to `lt-ok` and click **Check again**. Confirm `No hold found in declared lots`. Restore `lt-hold`.
+5. Remove `lt-from-LOT-3` from `LOT-4` while keeping `lt-n-2`, then click **Check again**. Confirm `Provisional hold evidence`, `Partial coverage`, and the inline setup guide. Restore `lt-from-LOT-3`.
+6. To test Rovo MCP, create an agent in Atlassian Studio, attach `Trace a manufacturing lot` (`trace-lot`), copy the instructions from [`SKILL.md`](../SKILL.md), and ask the agent to trace `LOT-4`. Compare its JSON debug response with the Jira panel.
 
-| Sample issue | Role | Labels |
-| --- | --- | --- |
-| LOT-10 | Input | `lt-root` `lt-hold` |
-| LOT-20 | Mix | `lt-n-1` `lt-from-LOT-10` `lt-ok` |
-| LOT-30 | Finish | `lt-n-1` `lt-from-LOT-10` `lt-ok` |
-| LOT-40 | Final batch | `lt-n-2` `lt-from-LOT-20` `lt-from-LOT-30` `lt-ok` |
+## Verification status
 
-## Evaluation evidence
-
-Record the full workflow, including an edited input and a real tool call. Compare assisted and manual time to the correct source across ten comparable synthetic lots, alternating order. Record mistakes and incomplete cases presented as complete. No performance results have been collected.
-
-Target the [Atlassian MCP bonus](https://codegeist2026.devpost.com/rules) only after verifying the installed action. The [challenge](https://codegeist2026.devpost.com/) also requires working access, setup instructions, an explanation of the use of Forge, category selection and a public YouTube demonstration under five minutes. Review originality, ownership and third-party permissions before submission.
+`manifest.yml` includes `app.rovo` metadata and passes `forge lint` with 0 issues. All 17 automated tests in `test/engine.test.cjs` pass, `npm audit --audit-level=moderate` reports 0 vulnerabilities, and live end-to-end checks on `one-atlas-cdqh.atlassian.net` are recorded in [`verification-report.md`](./verification-report.md).
