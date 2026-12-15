@@ -4,6 +4,10 @@
 
 **LotTrace** is a read-only Atlassian Forge app (**Runs on Atlassian** eligible, zero external egress, zero data storage) that traces upstream manufacturing lot lineage directly inside Jira issues and through **Atlassian Rovo MCP** (`trace-lot`). It surfaces upstream quality holds, shortest contamination paths, cycles, concurrent edits, and missing evidence — while refusing to give false reassurance when evidence is incomplete.
 
+### One-Click Installation for Jira Cloud (Production)
+
+- **[Install LotTrace in Jira Cloud](https://developer.atlassian.com/console/install/50d007ce-b3d5-4cf9-858a-cb25e3f6272b?signature=AYABeB%2BTYEn%2F9v9RgCfYrTo40XoAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAsh6nmMK6zF4jhPtueAvOgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMTPGyhsJb18wnvFDQIBEIA7U%2Fd%2B2Oq1mW5StVkfVHXzz22grni%2B6ACa8k71HeqqHUZ9Mw8CfgePmbUHbOgnV06QqqOK06%2B5nUfvOekAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgG9n7rBhRv23LTqUE5F3gmlAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMh5JDVDI3N5XmIdP%2FAgEQgDuTqiOv8YudOSTmZoAGfLrP2HXC5gzMPP1wtIF6r2v77rtz1o68tDMGIlfwJEDjiFtAmtR9vgyA0bTbsgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEART3VkKtLtMiF8ipJpApvtcAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw7GtMHpHQpx%2By76z4CARCAO%2BAkKZ6hWUJ6Ojf30PXOare80l%2Bs0JPMe7aVl4psnKgiRYlGMQf9%2BnlPEmsbvk9ZfDdsA4bVP7GV4zizAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPFRlkh7jG%2FCy9FS%2FRBnEuj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIlrgEVfk8xrKmEa8X0QcGKQa9V2L1XwXJFjkLQtJCHwlooNbgNFRMI5MaouFKiCBBBGbc0117tFZcZQeQDIY0w32I%3D&product=jira)** *(Forge Production · Runs on Atlassian eligible · Read-only `read:jira-work`)*
+
 ---
 
 ## Why LotTrace?
