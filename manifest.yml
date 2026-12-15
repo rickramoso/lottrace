@@ -1,0 +1,51 @@
+app:
+  id: ari:cloud:ecosystem::app/50d007ce-b3d5-4cf9-858a-cb25e3f6272b
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: lottrace
+    description: Trace declared manufacturing inputs and report quality holds and missing evidence.
+    keywords:
+      - manufacturing
+      - lot
+      - quality
+modules:
+  jira:issuePanel:
+    - key: lottrace-panel
+      resource: panel
+      render: native
+      resolver:
+        function: panel-resolver
+      title: LotTrace
+      icon: resource:icons;lot.svg
+  rovo:mcp:
+    - key: lottrace-mcp
+      name: LotTrace
+      tools:
+        - trace-lot
+  action:
+    - key: trace-lot
+      name: Trace a manufacturing lot
+      function: mcp-reader
+      actionVerb: GET
+      description: Read declared inputs for one Jira lot. Report holds and incomplete
+        evidence. Never authorize release.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The Jira key of the final lot, for example LOT-40.
+  function:
+    - key: panel-resolver
+      handler: index.panel
+    - key: mcp-reader
+      handler: index.trace
+resources:
+  - key: panel
+    path: src/ui/IssuePanel.tsx
+  - key: icons
+    path: assets
+permissions:
+  scopes:
+    - read:jira-work

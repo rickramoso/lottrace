@@ -1,0 +1,512 @@
+{
+  "notes": "Synthetic contract examples. Each visible key has an initial updated time of 2026-12-15T19:00:00Z. recheck overrides fields on the second pass. Otherwise they are unchanged. Each array models labels in a successful Jira response, each integer an HTTP error. readCount counts visible accepted keys, including invalid label sets. checkedAt is generated at run time and excluded from comparisons. No tests have run against Forge.",
+  "cases": [
+    {
+      "id": "T01",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-hold"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "HOLD",
+        "coverage": "COMPLETE",
+        "readCount": 4,
+        "holdCount": 1,
+        "paths": [
+          [
+            "LOT-40",
+            "LOT-20",
+            "LOT-10"
+          ]
+        ],
+        "pathsTruncated": false,
+        "reasons": []
+      }
+    },
+    {
+      "id": "T02",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-ok"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "NO_HOLD_FOUND",
+        "coverage": "COMPLETE",
+        "readCount": 4,
+        "holdCount": 0,
+        "paths": [],
+        "pathsTruncated": false,
+        "reasons": []
+      }
+    },
+    {
+      "id": "T03",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-hold"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": 403,
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "HOLD",
+        "coverage": "PARTIAL",
+        "readCount": 3,
+        "holdCount": 1,
+        "paths": [
+          [
+            "LOT-40",
+            "LOT-20",
+            "LOT-10"
+          ]
+        ],
+        "pathsTruncated": false,
+        "reasons": [
+          "UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": 404,
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "UNKNOWN",
+        "coverage": "PARTIAL",
+        "readCount": 3,
+        "holdCount": 0,
+        "paths": [],
+        "pathsTruncated": false,
+        "reasons": [
+          "UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "id": "T05",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-hold",
+          "lt-n-1",
+          "lt-from-LOT-40"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "HOLD",
+        "coverage": "PARTIAL",
+        "readCount": 4,
+        "holdCount": 1,
+        "paths": [
+          [
+            "LOT-40",
+            "LOT-20",
+            "LOT-10"
+          ]
+        ],
+        "pathsTruncated": false,
+        "reasons": [
+          "CYCLE"
+        ]
+      }
+    },
+    {
+      "id": "T06",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-hold"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-ok",
+          "lt-n-2",
+          "lt-from-LOT-20"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "HOLD",
+        "coverage": "PARTIAL",
+        "readCount": 3,
+        "holdCount": 1,
+        "paths": [
+          [
+            "LOT-40",
+            "LOT-20",
+            "LOT-10"
+          ]
+        ],
+        "pathsTruncated": false,
+        "reasons": [
+          "INVALID_RECORD"
+        ]
+      }
+    },
+    {
+      "id": "T07",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": 429,
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "UNKNOWN",
+        "coverage": "PARTIAL",
+        "readCount": 3,
+        "holdCount": 0,
+        "paths": [],
+        "pathsTruncated": false,
+        "reasons": [
+          "RATE_LIMIT"
+        ]
+      }
+    },
+    {
+      "id": "T08",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-40": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-41"
+        ],
+        "LOT-41": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-42"
+        ],
+        "LOT-42": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-43"
+        ],
+        "LOT-43": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-44"
+        ],
+        "LOT-44": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-45"
+        ],
+        "LOT-45": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-46"
+        ],
+        "LOT-46": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-47"
+        ],
+        "LOT-47": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-48"
+        ],
+        "LOT-48": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-49"
+        ],
+        "LOT-49": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-50"
+        ],
+        "LOT-50": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-51"
+        ],
+        "LOT-51": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-52"
+        ],
+        "LOT-52": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-53"
+        ],
+        "LOT-53": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-54"
+        ],
+        "LOT-54": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-55"
+        ],
+        "LOT-55": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-56"
+        ],
+        "LOT-56": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-57"
+        ],
+        "LOT-57": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-58"
+        ],
+        "LOT-58": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-59"
+        ],
+        "LOT-59": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-60"
+        ],
+        "LOT-60": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-61"
+        ],
+        "LOT-61": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-62"
+        ],
+        "LOT-62": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-63"
+        ],
+        "LOT-63": [
+          "lt-ok",
+          "lt-n-1",
+          "lt-from-LOT-64"
+        ],
+        "LOT-64": [
+          "lt-ok",
+          "lt-root"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "UNKNOWN",
+        "coverage": "PARTIAL",
+        "readCount": 24,
+        "holdCount": 0,
+        "paths": [],
+        "pathsTruncated": false,
+        "reasons": [
+          "LIMIT"
+        ]
+      }
+    },
+    {
+      "id": "T11",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-hold"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-ok",
+          "lt-n-2",
+          "lt-from-LOT-10",
+          "lt-from-LOT-50"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ],
+        "LOT-50": 403
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "HOLD",
+        "coverage": "PARTIAL",
+        "readCount": 4,
+        "holdCount": 1,
+        "paths": [
+          [
+            "LOT-40",
+            "LOT-20",
+            "LOT-10"
+          ]
+        ],
+        "pathsTruncated": false,
+        "reasons": [
+          "UNAVAILABLE"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "issueKey": "LOT-40",
+      "responses": {
+        "LOT-10": [
+          "lt-root",
+          "lt-ok"
+        ],
+        "LOT-20": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-30": [
+          "lt-n-1",
+          "lt-from-LOT-10",
+          "lt-ok"
+        ],
+        "LOT-40": [
+          "lt-n-2",
+          "lt-from-LOT-20",
+          "lt-from-LOT-30",
+          "lt-ok"
+        ]
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "status": "UNKNOWN",
+        "coverage": "PARTIAL",
+        "readCount": 4,
+        "holdCount": 0,
+        "paths": [],
+        "pathsTruncated": false,
+        "reasons": [
+          "UNSTABLE"
+        ]
+      },
+      "recheck": {
+        "LOT-10": {
+          "updated": "2026-12-15T19:00:01Z"
+        }
+      }
+    }
+  ]
+}
