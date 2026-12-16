@@ -4,15 +4,25 @@ app:
     name: nodejs24.x
   rovo:
     tag: lottrace
-    description: Trace declared manufacturing inputs and report quality holds and missing evidence.
+    description: Trace manufacturing lots, detect quality holds and gaps, and run recall impact analysis.
     keywords:
       - manufacturing
       - lot
       - quality
+      - recall
+      - traceability
 modules:
   jira:issuePanel:
     - key: lottrace-panel
       resource: panel
+      render: native
+      resolver:
+        function: panel-resolver
+      title: LotTrace
+      icon: resource:icons;lot.svg
+  jira:projectPage:
+    - key: lottrace-board
+      resource: board
       render: native
       resolver:
         function: panel-resolver
@@ -23,12 +33,13 @@ modules:
       name: LotTrace
       tools:
         - trace-lot
+        - trace-impact
   action:
     - key: trace-lot
       name: Trace a manufacturing lot
       function: mcp-reader
       actionVerb: GET
-      description: Read declared inputs for one Jira lot. Report holds and incomplete
+      description: Read declared upstream inputs for one Jira lot. Report holds and incomplete
         evidence. Never authorize release.
       inputs:
         issueKey:
@@ -36,14 +47,30 @@ modules:
           type: string
           required: true
           description: The Jira key of the final lot, for example LOT-40.
+    - key: trace-impact
+      name: Find affected lots for a recall
+      function: mcp-impact
+      actionVerb: GET
+      description: Find all downstream Jira lots in the same project that depend on a given source
+        or held lot. Report coverage gaps. Never authorize shipment or recall completion.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The Jira key of the raw material or suspect lot, for example LOT-1.
   function:
     - key: panel-resolver
       handler: index.panel
     - key: mcp-reader
       handler: index.trace
+    - key: mcp-impact
+      handler: index.impact
 resources:
   - key: panel
     path: src/ui/IssuePanel.tsx
+  - key: board
+    path: src/ui/ProjectPage.tsx
   - key: icons
     path: assets
 permissions:
