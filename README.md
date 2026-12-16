@@ -4,9 +4,10 @@ Read-only manufacturing lot traceability and downstream recall impact analysis f
 
 LotTrace works both inside individual Jira issues (`jira:issuePanel`) and as a **full-screen Quality & Recall Board** (`jira:projectPage`) in any Jira Cloud project, plus two Atlassian Rovo MCP tools (`trace-lot` and `trace-impact`). It reports quality holds, shortest paths to held inputs, downstream recall impact across a project, cycles, concurrent edits, and missing records. When evidence is incomplete, it reports partial coverage instead of telling you a batch is clear.
 
-## Install in Jira Cloud
+## Demo video & Jira Cloud installation
 
-[Install LotTrace in Jira Cloud (Forge production)](https://developer.atlassian.com/console/install/50d007ce-b3d5-4cf9-858a-cb25e3f6272b?signature=AYABeB%2BTYEn%2F9v9RgCfYrTo40XoAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAsh6nmMK6zF4jhPtueAvOgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMTPGyhsJb18wnvFDQIBEIA7U%2Fd%2B2Oq1mW5StVkfVHXzz22grni%2B6ACa8k71HeqqHUZ9Mw8CfgePmbUHbOgnV06QqqOK06%2B5nUfvOekAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgG9n7rBhRv23LTqUE5F3gmlAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMh5JDVDI3N5XmIdP%2FAgEQgDuTqiOv8YudOSTmZoAGfLrP2HXC5gzMPP1wtIF6r2v77rtz1o68tDMGIlfwJEDjiFtAmtR9vgyA0bTbsgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEART3VkKtLtMiF8ipJpApvtcAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw7GtMHpHQpx%2By76z4CARCAO%2BAkKZ6hWUJ6Ojf30PXOare80l%2Bs0JPMe7aVl4psnKgiRYlGMQf9%2BnlPEmsbvk9ZfDdsA4bVP7GV4zizAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPFRlkh7jG%2FCy9FS%2FRBnEuj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIlrgEVfk8xrKmEa8X0QcGKQa9V2L1XwXJFjkLQtJCHwlooNbgNFRMI5MaouFKiCBBBGbc0117tFZcZQeQDIY0w32I%3D&product=jira)
+- **Demo video (1080p 60 fps, English captions):** [Watch LotTrace on YouTube](https://youtu.be/lizX4eRRmpM)
+- **Install in Jira Cloud:** [Install LotTrace in Jira Cloud (Forge production)](https://developer.atlassian.com/console/install/50d007ce-b3d5-4cf9-858a-cb25e3f6272b?signature=AYABeB%2BTYEn%2F9v9RgCfYrTo40XoAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAsh6nmMK6zF4jhPtueAvOgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMTPGyhsJb18wnvFDQIBEIA7U%2Fd%2B2Oq1mW5StVkfVHXzz22grni%2B6ACa8k71HeqqHUZ9Mw8CfgePmbUHbOgnV06QqqOK06%2B5nUfvOekAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgG9n7rBhRv23LTqUE5F3gmlAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMh5JDVDI3N5XmIdP%2FAgEQgDuTqiOv8YudOSTmZoAGfLrP2HXC5gzMPP1wtIF6r2v77rtz1o68tDMGIlfwJEDjiFtAmtR9vgyA0bTbsgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEART3VkKtLtMiF8ipJpApvtcAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw7GtMHpHQpx%2By76z4CARCAO%2BAkKZ6hWUJ6Ojf30PXOare80l%2Bs0JPMe7aVl4psnKgiRYlGMQf9%2BnlPEmsbvk9ZfDdsA4bVP7GV4zizAgAAAAAMAAAQAAAAAAAAAAAAAAAAAPFRlkh7jG%2FCy9FS%2FRBnEuj%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIlrgEVfk8xrKmEa8X0QcGKQa9V2L1XwXJFjkLQtJCHwlooNbgNFRMI5MaouFKiCBBBGbc0117tFZcZQeQDIY0w32I%3D&product=jira)
 
 The production deployment (`v2.2.0`) is **eligible for Runs on Atlassian** (`nodejs24.x`), requests only `read:jira-work`, stores zero data, and makes zero external network requests. Verified on two independent Jira Cloud sites (`one-atlas-cdqh.atlassian.net` and `lottrace-qa-3110.atlassian.net`).
 
@@ -66,19 +67,19 @@ Verified against deployed `production` (`v2.2.0`) on `one-atlas-cdqh.atlassian.n
 | Rovo MCP (`trace-impact`) | `LOT-1` downstream recall impact | `sourceStatus: "HOLD"`, `coverage: "COMPLETE"`, `scannedCount: 10`, `affectedCount: 4` |
 
 ### Full-screen Quality & Recall Board (production)
-![LotTrace full-screen Recall & Impact board](docs/images/05-production-project-board-recall.png)
+![LotTrace full-screen Recall & Impact board](docs/images/01-project-board-recall.png)
 
 ### Project Batch Ledger (production)
-![LotTrace full-screen Project Batch Ledger](docs/images/06-production-project-board-ledger.png)
+![LotTrace full-screen Project Batch Ledger](docs/images/02-project-board-ledger.png)
 
 ### Zero-error Label Builder (production)
-![LotTrace read-only Label Builder](docs/images/07-production-label-builder.png)
+![LotTrace read-only Label Builder](docs/images/03-label-builder.png)
 
 ### Rovo MCP `trace-impact` recall analysis (production)
-![Rovo MCP production recall output for LOT-1](docs/images/08-production-rovo-mcp-recall.png)
+![Rovo MCP production recall output for LOT-1](docs/images/04-rovo-mcp-recall.png)
 
 ### Jira issue panel on `LOT-4` (production)
-![LotTrace Jira panel in production on LOT-4](docs/images/01-production-jira-LOT-4.png)
+![LotTrace Jira panel in production on LOT-4](docs/images/05-jira-panel-LOT-4.png)
 
 ## Local development and tests
 
@@ -95,8 +96,7 @@ forge lint
 ## Documentation
 
 - [Agent skill (`SKILL.md`)](./SKILL.md)
-- [Engineering brief (English)](./docs/LotTrace-technical-brief.md)
-- [Arquitectura técnica (Spanish)](./docs/LotTrace-arquitectura.md)
+- [Engineering brief](./docs/LotTrace-technical-brief.md)
 - [Production verification report](./docs/verification-report.md)
 - [Privacy policy](./PRIVACY.md)
 - [Terms of service](./TERMS.md)
